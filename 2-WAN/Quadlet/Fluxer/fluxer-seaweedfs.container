@@ -11,14 +11,13 @@ Restart=on-failure
 SystemCallArchitectures=native
 MemoryDenyWriteExecute=true
 Restart=on-failure
-TimeoutSec=10m
-TimeoutStopSec=10m
-EnvironmentFile=%h/Fluxer/.sysenv
+TimeoutSec=5m
+TimeoutStopSec=5m
 
 [Container]
 Image=public.ecr.aws/aikido-dev/chrislusf/seaweedfs:latest
 ContainerName=fluxer-seaweedfs
-StopTimeout=9999
+StopTimeout=360
 Environment=%h/Fluxer/.env
 Environment=GOMEMLIMIT=1536MiB
 Environment=GOMAXPROCS=1
