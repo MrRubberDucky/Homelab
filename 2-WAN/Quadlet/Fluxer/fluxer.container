@@ -25,6 +25,7 @@ DropCapability=all
 ReadOnly=true
 Network=fluxer.network
 PublishPort=8777:8080
+UserNS=auto:size=65534
 Network=fluxer-postgres.network
 Network=fluxer-valkey.network
 Network=fluxer-seaweedfs.network
