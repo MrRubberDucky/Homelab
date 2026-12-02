@@ -1,0 +1,39 @@
+[Unit]
+Description=PostgreSQL for Fluxer
+Requires=fluxer.service
+Before=fluxer.service
+BindsTo=fluxer.service
+
+[Install]
+WantedBy=default.target
+
+[Service]
+Restart=on-failure
+SystemCallArchitectures=native
+MemoryDenyWriteExecute=false
+TimeoutSec=10m
+TimeoutStopSec=10m
+
+# Not tweaking postgres parameters because thug don't care and that it also seems to work about the same with them on vs off so who cares.
+# Maybe it has impact on really big deployments with clustering, not on single-node setups with few users at best.
+[Container]
+Image=public.ecr.aws/docker/library/postgres:18-trixie
+ContainerName=fluxer-postgres
+Timezone=Europe/Warsaw
+StopTimeout=360
+EnvironmentFile=%h/Fluxer/.pgenv
+ShmSize=2GB
+Mount=type=bind,src=/srv/fluxer/db,dst=/var/lib/postgresql,U=true,Z,noexec,nosuid,nodev
+HealthCmd=["CMD-SHELL", "psql -U $${POSTGRES_USER} -d $${POSTGRES_DB} -c 'SELECT 1' || exit 1"]
+HealthInterval=5s
+HealthRetries=5
+HealthTimeout=5s
+Notify=healthy
+AutoUpdate=registry
+NoNewPrivileges=true
+DropCapability=all
+ReadOnly=true
+Memory=1G
+PodmanArgs=--memory-swap=0M
+User=999:999
+Network=fluxer-postgres.network
