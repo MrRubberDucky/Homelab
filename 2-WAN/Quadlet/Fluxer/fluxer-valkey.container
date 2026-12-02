@@ -1,0 +1,41 @@
+[Unit]
+Description=Fluxer Valkey (Redis-compatible)
+Requires=fluxer.service
+Before=fluxer.service
+
+[Install]
+WantedBy=default.target
+
+[Service]
+Restart=on-failure
+SystemCallArchitectures=native
+MemoryDenyWriteExecute=false
+EnvironmentFile=%h/Fluxer/.sysenv
+TimeoutSec=5m
+TimeoutStopSec=5m
+
+[Container]
+Image=public.ecr.aws/valkey/valkey:trixie
+ContainerName=fluxer-valkey
+StopTimeout=360
+Exec=valkey-server \
+    --appendonly yes \
+    --appendfsync everysec \
+    --dir /data \
+    --save \
+    --maxmemory 384mb \
+    --maxmemory-policy noeviction
+Volume=FLUXER_VALKEY_PERSIST:/data:U,Z
+HealthCmd=valkey-cli ping
+HealthInterval=10s
+HealthRetries=20
+HealthTimeout=5s
+Notify=healthy
+AutoUpdate=registry
+NoNewPrivileges=true
+DropCapability=all
+ReadOnly=true
+Memory=512M
+PodmanArgs=--memory-swap=0M
+User=1100:1100
+Network=fluxer-valkey.network
