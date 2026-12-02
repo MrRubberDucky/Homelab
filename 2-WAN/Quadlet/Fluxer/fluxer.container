@@ -1,0 +1,31 @@
+[Unit]
+Description=Fluxer Monolith
+Requires=fluxer-seaweedfs.service fluxer-postgres.service fluxer-valkey.service fluxer-meilisearch.service
+After=fluxer-seaweedfs.service fluxer-postgres.service fluxer-valkey.service fluxer-meilisearch.service
+
+[Install]
+WantedBy=default.target
+
+[Service]
+Restart=on-failure
+SystemCallArchitectures=native
+MemoryDenyWriteExecute=false
+TimeoutSec=10m
+TimeoutStopSec=10m
+
+[Container]
+Image=ghcr.io/fluxerapp/fluxer:latest
+ContainerName=fluxer
+StopTimeout=180
+EnvironmentFile=%h/Fluxer/.env
+Volume=/srv/fluxer/data:/var/lib/fluxer:U,Z
+AutoUpdate=registry
+NoNewPrivileges=true
+DropCapability=all
+ReadOnly=true
+Network=fluxer.network
+PublishPort=8777:8080
+Network=fluxer-postgres.network
+Network=fluxer-valkey.network
+Network=fluxer-seaweedfs.network
+Network=fluxer-meilisearch.network
