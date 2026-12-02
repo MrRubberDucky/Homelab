@@ -1,0 +1,6 @@
+[Network]
+NetworkName=fluxer-seaweedfs
+NetworkDeleteOnStop=false
+Driver=bridge
+Internal=true
+IPv6=true
