@@ -3,6 +3,7 @@ Description=Fluxer Meilisearch
 Requires=fluxer.service fluxer-postgres.service
 After=fluxer-postgres.service
 Before=fluxer.service
+BindsTo=fluxer.service
 
 [Install]
 WantedBy=default.target
@@ -11,34 +12,45 @@ WantedBy=default.target
 Restart=on-failure
 SystemCallArchitectures=native
 MemoryDenyWriteExecute=false
-EnvironmentFile=%h/Fluxer/.meilienv
 TimeoutSec=5m
 TimeoutStopSec=5m
 
 [Container]
 Image=docker.io/getmeili/meilisearch:v1.59.0
-ContainerName=fluxer-meilisearch
+AutoUpdate=registry
 StopTimeout=360
+
+ContainerName=fluxer-meilisearch
+ServiceName=fluxer-meilisearch
+Timezone=Europe/Warsaw
+
+Secret=FLUXER_MEILI,type=env,target=MEILI_MASTER_KEY
 Environment=TINI_SUBREAPER=1
 Environment=MEILI_ENV=production
 Environment=MEILI_NO_ANALYTICS=true
 Environment=MEILI_MAX_INDEXING_MEMORY=256M
 Environment=MEILI_MAX_INDEXING_THREADS=1
-Environment=MEILI_MASTER_KEY=${MASTER_KEY}
 Environment=MEILI_UPGRADE_DB=true
-Volume=/srv/fluxer/meili:/meili_data:U,Z
-HealthCmd=curl -X GET 'http://127.0.0.1:7700/health' -H 'Authorization: Bearer $${MASTER_KEY}'
+
+Volume=/srv/fluxer/meili:/meili_data:U,noexec,nosuid,nodev,Z
+Tmpfs=/tmp:rw,size=16M,noexec,nosuid,nodev
+Tmpfs=/var/cache:rw,size=16M,noexec,nosuid,nodev
+
+NoNewPrivileges=true
+DropCapability=all
+ReadOnly=true
+PidsLimit=128
+Memory=512M
+PodmanArgs=--memory-swap=0M
+LogDriver=k8s-file
+LogOpt=max-size=50mb
+User=1100:1100
+UserNS=auto:size=1101
+
+HealthCmd=curl -X GET 'http://127.0.0.1:7700/health' -H 'Authorization: Bearer $${MEILI_MASTER_KEY}'
 HealthInterval=5s
 HealthRetries=99
 HealthTimeout=5s
 Notify=healthy
-AutoUpdate=registry
-NoNewPrivileges=true
-DropCapability=all
-ReadOnly=true
-User=1100:1100
-Memory=768M
-LogDriver=k8s-file
-LogOpt=max-size=5mb
-PodmanArgs=--memory-swap=0M
+
 Network=fluxer-meilisearch.network
