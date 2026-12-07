@@ -23,7 +23,7 @@ ContainerName=fluxer-garage
 ServiceName=fluxer-garage
 Timezone=Europe/Warsaw
 
-Environment=RUST_LOG=info
+Environment=RUST_LOG=garage=info
 
 Volume=/srv/fluxer/garage/garage.toml:/etc/garage.toml:ro,nodev,noexec,nosuid,Z
 Volume=/srv/fluxer/s3-storage/meta:/var/lib/garage/meta:U,nodev,noexec,nosuid,Z
