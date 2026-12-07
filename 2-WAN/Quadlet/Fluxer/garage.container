@@ -39,7 +39,7 @@ PidsLimit=128
 Memory=4G
 PodmanArgs=--memory-swap=0M
 LogDriver=k8s-file
-LogOpt=max-size=5mb
+LogOpt=max-size=50mb
 User=11000:11000
 UserNS=auto:size=11001
 
