@@ -8,7 +8,7 @@ They also now document bare-metal installation and normal Docker/Podman with eve
 
 ## Differences
 
-- Garage S3 is used instead of SeaweedFS
+- Garage is used instead of SeaweedFS
 - Meilisearch, Postgres, Valkey, LiveKit are ran as separate containers
 
 Garage is not 100% compatible with S3 but it seems to work for *most* of Fluxer functions. You can see the compatibility [on Garage documentation site](https://garagehq.deuxfleurs.fr/documentation/reference-manual/s3-compatibility/).
