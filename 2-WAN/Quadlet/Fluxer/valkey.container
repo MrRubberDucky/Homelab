@@ -1,5 +1,5 @@
 [Unit]
-Description=Fluxer Valkey (Redis-compatible)
+Description=Valkey for Fluxer
 Requires=fluxer.service
 Before=fluxer.service
 
@@ -10,14 +10,11 @@ WantedBy=default.target
 Restart=on-failure
 SystemCallArchitectures=native
 MemoryDenyWriteExecute=false
-EnvironmentFile=%h/Fluxer/.sysenv
 TimeoutSec=5m
 TimeoutStopSec=5m
 
 [Container]
 Image=public.ecr.aws/valkey/valkey:trixie
-ContainerName=fluxer-valkey
-StopTimeout=360
 Exec=valkey-server \
     --appendonly yes \
     --appendfsync everysec \
@@ -25,17 +22,32 @@ Exec=valkey-server \
     --save \
     --maxmemory 384mb \
     --maxmemory-policy noeviction
-Volume=FLUXER_VALKEY_PERSIST:/data:U,Z
+AutoUpdate=registry
+StopTimeout=360
+
+ContainerName=fluxer-valkey
+ServiceName=fluxer-valkey
+Timezone=Europe/Warsaw
+
+Volume=FLUXER_VALKEY_PERSIST:/data:U,noexec,nosuid,nodev,Z
+Tmpfs=/tmp:rw,size=16M,noexec,nosuid,nodev
+Tmpfs=/var/cache:rw,size=16M,noexec,nosuid,nodev
+
+NoNewPrivileges=true
+DropCapability=all
+ReadOnly=true
+PidsLimit=128
+Memory=512M
+PodmanArgs=--memory-swap=0M
+LogDriver=k8s-file
+LogOpt=max-size=50mb
+User=1100:1100
+UserNS=auto:size=1101
+
 HealthCmd=valkey-cli ping
 HealthInterval=10s
 HealthRetries=20
 HealthTimeout=5s
 Notify=healthy
-AutoUpdate=registry
-NoNewPrivileges=true
-DropCapability=all
-ReadOnly=true
-Memory=512M
-PodmanArgs=--memory-swap=0M
-User=1100:1100
+
 Network=fluxer-valkey.network
