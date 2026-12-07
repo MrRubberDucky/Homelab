@@ -1,6 +1,6 @@
 [Network]
-NetworkName=fluxer-seaweedfs
+NetworkName=fluxer-garage
 NetworkDeleteOnStop=false
 Driver=bridge
-Internal=true
+Internal=false
 IPv6=true
