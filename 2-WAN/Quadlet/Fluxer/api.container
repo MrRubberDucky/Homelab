@@ -1,0 +1,39 @@
+[Unit]
+Description=Fluxer API Service
+
+# I mean it works? dgaf to make it better lol prev setup was too much of a pain in the ass.
+Requires=fluxer-app-proxy.service
+Wants=fluxer-postgres.service fluxer-valkey.service fluxer-nats.service fluxer-meilisearch.service fluxer-gateway.service fluxer-garage.service fluxer-worker.service fluxer-static-proxy.service fluxer-media-proxy.service fluxer-caddy.service fluxer-admin.service fluxer-app-proxy.service
+After=fluxer-postgres.service fluxer-valkey.service fluxer-nats.service fluxer-meilisearch.service fluxer-garage.service fluxer-static-proxy.service fluxer-caddy.service
+Before=fluxer-gateway.service fluxer-worker.service fluxer-media-proxy.service fluxer-admin.service fluxer-app-proxy.service
+
+[Install]
+WantedBy=default.target
+
+[Service]
+Restart=on-failure
+SystemCallArchitectures=native
+TimeoutSec=5m
+TimeoutStopSec=5m
+
+[Container]
+Image=ghcr.io/fluxerapp/fluxer-api@sha256:1503a6c3f0d3c68c2b939b60049121e460645ebd40d1d9c14cf5a86855f2ac33
+StopTimeout=360
+
+ContainerName=fluxer-api
+ServiceName=fluxer-api
+Timezone=Europe/Warsaw
+
+EnvironmentFile=%h/Fluxer/.env
+Environment=NODE_OPTIONS="--max-semi-space-size=8 --max-old-space-size-percentage=50"
+
+NoNewPrivileges=true
+DropCapability=all
+ReadOnly=true
+PidsLimit=128
+Memory=1G
+PodmanArgs=--memory-swap=0M
+UserNS=auto
+
+# lazy. could do some network isolation but I haven't slept in 28 hours.
+Network=fluxer.network
