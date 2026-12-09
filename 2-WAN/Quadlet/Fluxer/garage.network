@@ -1,6 +1,0 @@
-[Network]
-NetworkName=fluxer-garage
-NetworkDeleteOnStop=false
-Driver=bridge
-Internal=false
-IPv6=true
