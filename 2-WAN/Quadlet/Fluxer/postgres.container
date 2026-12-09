@@ -1,8 +1,5 @@
 [Unit]
 Description=PostgreSQL for Fluxer
-Requires=fluxer.service
-Before=fluxer.service
-BindsTo=fluxer.service
 
 [Install]
 WantedBy=default.target
@@ -39,7 +36,7 @@ PidsLimit=128
 Memory=512M
 PodmanArgs=--memory-swap=0M
 LogDriver=k8s-file
-LogOpt=max-size=50mb
+LogOpt=max-size=5mb
 User=999:999
 UserNS=auto:size=1000
 
@@ -49,4 +46,4 @@ HealthRetries=5
 HealthTimeout=5s
 Notify=healthy
 
-Network=fluxer-postgres.network
+Network=fluxer.network
