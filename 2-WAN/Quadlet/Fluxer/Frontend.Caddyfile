@@ -1,0 +1,27 @@
+#| Wildcard Certificate
+https://*.{$FQDN_EU} {
+    import bind_https
+    abort
+}
+https://{$FQDN_EU} {
+    # AddHost=fluxer.mallardling.internal:VM_IP
+    handle /gateway {
+        rewrite * /
+        reverse_proxy fluxer.mallardling.internal:8771
+    }
+    handle_path /gateway/* {
+        reverse_proxy fluxer.mallardling.internal:8771
+    }
+    handle {
+        # Not encoding early as otherwise it can compress websocket requests which we don't want.
+        encode zstd gzip
+        reverse_proxy https://fluxer.mallardling.internal:8777 {
+            transport http {
+                versions 3
+                tls
+                tls_server_name fluxer.mallardling.internal
+                tls_trust_pool file /app/certificates/ca.crt
+            }
+        }
+    }
+}
