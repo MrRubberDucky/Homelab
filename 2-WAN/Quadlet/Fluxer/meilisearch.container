@@ -1,9 +1,5 @@
 [Unit]
 Description=Fluxer Meilisearch
-Requires=fluxer.service fluxer-postgres.service
-After=fluxer-postgres.service
-Before=fluxer.service
-BindsTo=fluxer.service
 
 [Install]
 WantedBy=default.target
@@ -53,4 +49,4 @@ HealthRetries=99
 HealthTimeout=5s
 Notify=healthy
 
-Network=fluxer-meilisearch.network
+Network=fluxer.network
