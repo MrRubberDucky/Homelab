@@ -1,8 +1,5 @@
 [Unit]
 Description=Garage S3 Object Storage
-Requires=fluxer.service
-Before=fluxer.service
-BindsTo=fluxer.service
 
 [Install]
 WantedBy=default.target
@@ -23,8 +20,6 @@ ContainerName=fluxer-garage
 ServiceName=fluxer-garage
 Timezone=Europe/Warsaw
 
-Environment=RUST_LOG=garage=info
-
 Volume=/srv/fluxer/garage/garage.toml:/etc/garage.toml:ro,nodev,noexec,nosuid,Z
 Volume=/srv/fluxer/s3-storage/meta:/var/lib/garage/meta:U,nodev,noexec,nosuid,Z
 Volume=/srv/fluxer/s3-storage/data:/var/lib/garage/data:U,nodev,noexec,nosuid,Z
@@ -43,4 +38,5 @@ LogOpt=max-size=50mb
 User=11000:11000
 UserNS=auto:size=11001
 
-Network=garage.network
+Network=fluxer.network
+PublishPort=127.0.0.1:9333:9333
