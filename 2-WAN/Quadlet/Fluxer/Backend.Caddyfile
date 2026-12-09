@@ -1,0 +1,103 @@
+# https://github.com/fluxerapp/fluxer/blob/main/fluxer_native/internal/edge/Caddyfile.native
+# Removed /gateway and /gateway/* though. Hard to properly route /gateway since it's TCP and it's wonky with this config specifically.
+# Easier to just expose :8771 via tunnel and do the rest on VPS.
+# Can't be used with monolith since fluxerd generates it's own Caddyfile and there are no options to use your own.
+{
+        # QUIC-only proxy
+        servers {
+                protocols h3
+                trusted_proxies static private_ranges
+                trusted_proxies_strict
+        }
+        log default {
+                exclude admin
+        }
+        skip_install_trust
+        auto_https off
+}
+(upstream) {
+        reverse_proxy {args[0]} {
+                header_up -Forwarded
+        }
+}
+(stream) {
+        reverse_proxy {args[0]} {
+                header_up -Forwarded
+                stream_close_delay 5m
+        }
+}
+# Self-signed TLS for communication only, actual TLS is terminated on VPS.
+https://fluxer.mallardling.internal:8777 {
+        tls /app/certificates/backend.crt /app/certificates/backend.key
+
+        @internal path /api/_* /media/_* /gateway/_*
+        handle @internal {
+                -header Via
+                respond 404
+        }
+        @dotfiles {
+                path */.*
+                not path /.well-known/* /api/* /media/*
+        }
+        handle @dotfiles {
+                -header Via
+                respond 404
+        }
+        handle /fluxer-root.crt {
+                -header Via
+                respond 404
+        }
+        handle /_health {
+                -header Via
+                header Cache-Control no-store
+                respond "OK" 200
+        }
+        handle /_edge {
+                -header Via
+                header Cache-Control no-store
+                respond "{system.hostname}" 200
+        }
+        handle /.well-known/fluxer-client-ip {
+                -header Via
+                header Cache-Control no-store
+                respond "{client_ip}" 200
+        }
+        handle_path /api/* {
+                -header Via
+                import stream fluxer-api:8080
+        }
+        handle_path /media/* {
+                -header Via
+                import upstream fluxer-media-proxy:8080
+        }
+        handle /admin {
+                rewrite * /
+                -header Via
+                import upstream fluxer-admin:8080
+        }
+        handle_path /admin/* {
+                -header Via
+                import upstream fluxer-admin:8080
+        }
+        @staticAssets path /web/* /emoji/* /libs/* /avatars/* /badges/* /desktop/*
+        handle @staticAssets {
+                header {
+                        defer
+                        Access-Control-Allow-Origin *
+                }
+                -header Via
+                import upstream fluxer-static-proxy:8080
+        }
+        handle /.well-known/fluxer {
+                -header Via
+                import upstream fluxer-api:8080
+        }
+        handle /.well-known/webfinger {
+                -header Via
+                import upstream fluxer-api:8080
+        }
+        handle {
+                -header Via
+                import upstream fluxer-app-proxy:8080
+        }
+}
