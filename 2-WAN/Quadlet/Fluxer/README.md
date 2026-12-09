@@ -1,32 +1,11 @@
 # The endlessly changing Fluxer deployment
 
-Apparently old deployment was discontinued so I guess it is time for running everything in a single container.
+~~Apparently old deployment was discontinued so I guess it is time for running everything in a single container.~~
 
-All things considered, this is way easier to deploy and maintain without containers randomly crashing for no real reason.
+My ambitions have peaked yet again. Can somebody explain why the hell you can't modify Caddyfile on fluxerd / monolith deployments? Nuisance. Needed to throw up everything from scratch again, delve a bit in source code as some errors and envs aren't documented at all when all I could have done was mount my certs, my custom Caddyfile and moved on. smh.
 
-They also now document bare-metal installation and normal Docker/Podman with even a Quadlet configuration so it's a huge `+` from me personally.
+non-monolith containers are still updated so I'll just do it like this.
 
-## Differences
+Backend.Caddyfile and Frontend.Caddyfile are an experiment that I'm running, `HTTP/3` (QUIC/UDP) backend<--->frontend connection instead of traditional `HTTP1.1` which is TCP and also no `encode` because that was very expensive to do on this crappy Intel. Seems to be a bit faster for me on WireGuard tunnel now. Need to proxy /gateway seperately since Caddyfile routes it weird and it hits global handle route on the Caddyfile instead of the gateway. Know why that happens I'm just too tired to think straight.
 
-- Garage is used instead of SeaweedFS
-- Meilisearch, Postgres, Valkey, LiveKit are ran as separate containers
-
-Garage is not 100% compatible with S3 but it seems to work for *most* of Fluxer functions. You can see the compatibility [on Garage documentation site](https://garagehq.deuxfleurs.fr/documentation/reference-manual/s3-compatibility/).
-
-I will probably assume and say that Fluxer's media expiry will not work with Garage. However Garage has a native WebUI now so you can just go in there and manage bucket contents yourself.
-
-## Migrating from SeaweedFS to Garage
-
-Soon on my blog.
-
-### Smoll troubleshooting
-
-`err=S3 request failed: 403 Forbidden` after migration
-
-Modify `secrets.env` in Fluxer's data directory and change `FLUXER_S3_ACCESS_KEY` to your garage API key ID.
-
-You can get API key ID by running following command.
-
-```bash
-podman exec fluxer-garage /garage key list
-```
+Anyway, it's kinda crazy how all deployments essentially amount to running some shell-script-in-a-binary program. Sure it is easier but not quite my tempo.
