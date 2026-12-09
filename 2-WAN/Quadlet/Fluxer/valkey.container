@@ -1,7 +1,7 @@
 [Unit]
 Description=Valkey for Fluxer
-Requires=fluxer.service
-Before=fluxer.service
+Requires=fluxer-postgres.service
+Before=fluxer-postgres.service
 
 [Install]
 WantedBy=default.target
@@ -48,6 +48,5 @@ HealthCmd=valkey-cli ping
 HealthInterval=10s
 HealthRetries=20
 HealthTimeout=5s
-Notify=healthy
 
-Network=fluxer-valkey.network
+Network=fluxer.network
