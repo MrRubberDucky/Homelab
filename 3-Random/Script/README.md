@@ -4,6 +4,9 @@ This section is basically me going
 
 Barebones cloud-init that makes use of setup.sh to do all the configuration. cloud-init sanitizer is really aggressive and decimates random things off commands with no way to really tune it. Encoding the command as base64 also does nothing as cloud-init will decode it then sanitize it so you get a middle finger in your face either way.
 
+> [!TIP]
+> It can also run on LXCs now without cloud-init. Just pull the script, run it then do the rest after a reboot.
+
 Yeah could learn to use Ansible or something similar instead of doing it like this but I don't wanna over-complicate things currently so it's how I do things around here. I started my self-hosting adventure by writing Dockerfiles so this is gonna be the most comfortable way to deploy stuff for me. It's also a exercise as I learn how to use some CLI utilities better but I would be lying if an LLM didn't help me with how grep works (mostly that `grep -q` exists and how I can use it to change key config values along with using the same trick to see if user exists from output)
 
 99% of it is my own knowledge and  research since it's really just shell commands and bash tricks. if; else blocks get abused a lot here to do sanity checks and prevent overwriting prior modifications. I've recently learned functions so I've been making bigger use of them to make the actual script far more readable than if I were to do it without them and also that I can redirect output from commands to a file. Although to be fair I should've just checked grep manual instead of resorting to clanker. I've been really getting my brain fried with this bullshit enough that I find myself unconsciously reaching for it instead of figuring out the solution myself or just searching better.
