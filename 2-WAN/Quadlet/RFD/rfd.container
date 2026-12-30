@@ -1,0 +1,25 @@
+[Unit]
+Description=Roblox Freedom Distribution
+
+[Install]
+WantedBy=default.target
+
+[Service]
+Restart=on-failure
+MemoryDenyWriteExecute=false
+
+[Container]
+Image=mallardling/rfd:latest
+ContainerName=roblox-freedom-distribution
+ServiceName=rfd
+# No proper dualstack, ipv6 makes it crash with dupe bind error :/
+Exec=server --config_path /app/GameConfig.toml --ipv4-only --rcc_port 2005
+EnvironmentFile=%h/Environments/RFD/.env
+Volume=RFDPersist:/srv/app:U,Z
+Volume=%h/Configs/RFD/GameConfig.toml:/app/GameConfig.toml:ro,Z
+Volume=%h/Userdata/RFD:/app:U,Z
+NoNewPrivileges=true
+Network=rfd.network
+PublishPort=2005:2005/tcp
+PublishPort=2005:2005/udp
+UserNS=auto:size=11001
