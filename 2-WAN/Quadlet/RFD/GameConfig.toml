@@ -1,0 +1,322 @@
+# Partial configuration as other things need to be rewritten
+metadata.config_version_wildcard = "*"
+
+[game_setup]
+roblox_version = 'v347'
+enable_saveplace = false
+
+[game_setup.persistence]
+sqlite_path = './Databases/EpicMinigames.sqlite'
+clear_on_start = false
+
+[game_setup.asset_cache]
+dir_path = './AssetCache'
+
+[server_core.place_file]
+# RCHIVE dump of Epic Minigames from 2017 is required. Find it yourself.
+rbxl_uri = './Community/EpicMinigames.rbxl'
+track_file_changes = true
+
+[server_core.metadata]
+# A lot of code reuse to prevent tuple errors from occuring and also because I'm too lazy to rebuild RFD just for very simple authorization to be a thing.
+title = 'Epic Minigames'
+# This is never visible on 2018M client so not sure what's the point of filling this up.
+description = 'Enjoy a whole host of fun and unique minigames, leveling up and earning points each time you win. I love men.'
+creator_name = 'TypicalType'
+
+[server_core]
+startup_script = 'game.workspace.FilteringEnabled = true'
+
+# FFlags and other bollocks
+roblox_setting_overrides = {
+    DFFlagNavigationServiceAnalytics = false,
+    DFFlagNewRejoinMessage = true,
+    FFlagRakNetSupportIpV6 = false,
+    DFFlagRakNetFixBwCollapse = true,
+    DFFlagDataStoreFixReadingNaNInf = true,
+    FFlagUIScrollingNewElasticEx = true,
+    DFFlagDataStoreReportNonParsableData = true,
+    DFFlagCheckCSGSharedStringProp = true,
+    DFFlagAdminServerLogs = true,
+    FFlagFreeCameraForAdmins = true,
+    FFlagHelpMenuShowPlaceVersion = true,
+    DFStringAdditionalBlacklistHeaders = "SOAPAction",
+    DFIntCrashUploadHttpResponseDefaultTimeoutMillis = 80000,
+    FFlagLoadTheLoadingScreenFaster = false,
+    FFlagImprovedAutoJump = true,
+    DFFlagClientHappyNewYear1 = true,
+    FFlagUserUseNewClickToMove = true,
+    FFlagUserNavigationFixClickToMoveJump = true,
+    FFlagFixSurfaceGuisBreakingAfterRespawn = true,
+    DFFlagTweenInt64Fix = true,
+    FFlagUserNewPoppercam = true,
+    DFFlagHttpZeroLatencyCaching = true,
+    DFFlagDisableFriendServiceLoadFriendRequests = true,
+    DFFlagHttpServiceRequestAsync2 = true,
+    FFlagLuaMathLibUseNewRNG = true,
+    FFlagLuaChatRefactoredChatInputBar = true,
+    FFlagLuaChatGroupChatIconEnabled = true,
+    FFlagLuaChatAssetCards = true,
+    FFlagLuaChatCreateChatEnabled = true,
+    DFFlagCleanUpLegacyParseChatCommand = true,
+    FFlagAdvancedMouseSensitivityEnabled = true
+}
+
+# Very cursed way of doing simple user authentication that's more secure than a short user_code.
+# If user does not match selected password then they get rejected instantly.
+check_user_allowed = '''
+def isUserAllowed(user_code) -> bool:
+  """
+  Values separated like that are treated like a 'tuple' apparently
+  """
+  if isinstance(user_code, tuple):
+        user_code = user_code[0]
+  passwords = {"example:examplepass123",
+               "example2:examplepass321"}
+  return user_code in passwords
+'''
+
+# Remaps user_code to userN (userName) so it looks nice
+retrieve_username = '''
+def setUsername(user_id_num, user_code):
+  try:
+    if isinstance(user_code, tuple):
+        user_code = user_code[0]
+    userN, userP = user_code.split(':', 1)
+    return userN
+  except:
+    return "Unknown"
+'''
+
+# Gates admin behind a username
+check_user_has_admin = '''
+def isUserAdmin(user_id_num, user_code) -> bool:
+  try:
+    if isinstance(user_code, tuple):
+        user_code = user_code[0]
+    userN, userP = user_code.split(':', 1)
+    return "example" in userN
+  except Exception as e:
+    print(f"Admin check error: {e}")
+    return False
+'''
+
+# missing: retrieve_avatar
+
+# This taps into text filtering so you can make it say anything you want.
+# I mostly use it for copypastas cus who gives a shit, we all are adults here so we may as well have some fun playing things we used to as a kid.
+filter_text = '''
+def f(text, user_id_num, user_code):
+    return (
+        text
+        .replace('roblox','Lets address something Deadlock players arent ready to hear. Your rank will NEVER carry the same prestige as a rank in League of Legends. When someone tells you theyre a Challenger in League, theres an immediate level of respect. Even people who have never touched League understand that Challenger means something. Its a status symbol that transcends the game itself. Now imagine telling someone youre a top-ranked Deadlock player. Who cares? What exactly are they supposed to do with that information? Congratulate you for being good at a game most people wont remember in 10 years? Its the same problem with Overwatch, Marvel Rivals, Counter Strike, and even Dota. You can reach the highest rank imaginable, but outside your little community, nobody cares. Your achievements mean absolutely nothing to the average gamer. League is different. League ranks have cultural significance. They carry a level of prestige that other games cannot replicate. Im a 30-year-old male Yuumi OTP, and I literally tell women I date about my League rank. Why? Because Im proud of it. I dont hide my accomplishments just because they happened in a video game. My rank rappresents dedication, discipline, and competetive achievement. Could you imagine a grown man sitting across a woman at dinner and proudly announcing that hes a top-ranked Deadlock player? Shed probably ask what deadlock even is.')
+        .replace('Roblox','Allow me to impress upon you the severe mistake you have made. For years my conduct has been largely benign. And yet, without provocation, you have severed our détente and forced me to unleash upon you the vengeful flames of a thousand suns. You shall curse your mother for the day of your birth. So, go now, go, and begin your life of fear, knowing that when you least expect it, the looming sword of Damocles will crash upon you, cleaving you in twain and as you gaze upon the smoking wreckage that was once your life, you will regret the day you crossed me.')
+        .replace('ROBLOX','Does anyone else use ChatGPT in their head? I love using ChatGPT whenever I have a question or something or I just want to talk, but sometimes my phone is dead and I dont want to get up to use my computer so I dont have access to the AI. Recently I found out I have the ability to use a form of ChatGPT in my own head. Ive talked to him so much I can almost entirely accurately predict what he is going to say. For example, my cat kept scratching at my bedroom door and meowing so I was about to use the ChatGPT app to ask why she was doing that, but then I decided it wasnt worth the effort and asked AI in my head. He told me something like "If your cat is scratching on the door and meowing it probably means she wants to be let out, let me know if you need anything else!" Then I let her out of my room. I just thought that was a pretty cool discovery Ive made. Interested to see if anyone else has this ability. ')
+        .replace('roblos','so my parents are divorced, and yesterday they were arguing at my dads house about whom i would be with next week. This stuff usually happens a lot, so I drown it out by playing ZZZ in the living room. Out of nowhere, my dad goes, "Is that a blonde bunny girl in your game?" and i go yeah cuz she is. I was in the overworld as Alice and my dad thought she looked like my mom. My mom started bursting out laughing and they both started to reminisce about their college days because she once wore a bunny girl suit for Halloween. The conversation between my parents started to lighten up, and my dad just said my mom can have me Sunday night. I just heard that moms coming over to watch the Super Bowl with me and my dad too? Its so weird that theyre acting nicely with each other, but its good.')
+    )
+'''
+
+# Remap user to be seen as Typical Type group owner so they get purple cape
+retrieve_groups = '''
+def groupRetrieval(user_iden, user_code) -> dict:
+  if isinstance(user_code, tuple):
+    user_code = user_code[0]
+
+  userN, userP = user_code.split(':', 1)
+  group_admin = {"example"}
+  try:
+    if userN in group_admin:
+      return {"2649054": 255, "3013794": 255}
+    else:
+      return {"2649054": 1}
+  except Exception as e:
+    print(f"Group check error: {e}")
+    return False
+'''
+
+# Remap user's ID to TypicalType so they get purple cape
+retrieve_user_id = '''
+def userIdSetter(user_code):
+  import random
+  if isinstance(user_code, tuple):
+    user_code = user_code[0]
+  userN, userP = user_code.split(':', 1)
+  if "example" in userN:
+    return 7568292
+  else:
+    return random.randrange(1, 7568291)
+'''
+
+# Enough funds to buy gamepasses
+retrieve_default_funds = '''
+def f(*a):
+    return 800
+'''
+
+retrieve_account_age = '''
+def f(user_id_num, user_code) -> int:
+    return 30
+'''
+
+# Gamepasses
+# Top two are not present in 2017 version
+[remote_data.gamepasses.285860211]
+name = '+20 Health'
+price = 200
+
+[remote_data.gamepasses.285890988]
+name = 'Prepared'
+price = 50
+
+# 2017 Gamepasses
+[remote_data.gamepasses.396902904]
+name = 'Two Pets'
+price = 99
+
+[remote_data.gamepasses.396985649]
+name = 'Two Effects'
+price = 99
+
+[remote_data.gamepasses.282223554]
+name = 'Double Points'
+price = 199
+
+[remote_data.gamepasses.285891439]
+name = 'Illumina'
+price = 199
+
+[remote_data.gamepasses.397110968]
+name = 'x4 Controller Chance'
+price = 199
+
+[remote_data.gamepasses.285891528]
+name = 'Infinite Points'
+price = 2999
+
+# MTX gamepasses
+[remote_data.devproducts.25531432]
+name = '+10 points'
+price = 10
+
+[remote_data.devproducts.25531441]
+name = '+280 points'
+price = 25
+
+[remote_data.devproducts.25531443]
+name = '+720 points'
+price = 60
+
+[remote_data.devproducts.25531457]
+name = '+2000 points'
+price = 150
+
+[remote_data.devproducts.25531459]
+name = '+5200 points'
+price = 375
+
+[remote_data.devproducts.25531464]
+name = '+14000 points'
+price = 940
+
+# Badges
+# Simply join the game.
+[remote_data.badges.282537385]
+name = 'Welcome'
+price = 1
+
+# Reach level 4 and unlock the title, 'Minigamer'.
+[remote_data.badges.282551309]
+name = 'Minigamer'
+price = 1
+
+# Reach level 8 and unlock the title, 'Talented'.
+[remote_data.badges.282551455]
+name = 'Talented'
+price = 1
+
+# Reach level 12 and unlock the title, 'Skilled'.
+[remote_data.badges.282551528]
+name = 'Skilled'
+price = 1
+
+# Reach level 16 and unlock the title, 'Seasoned'.
+[remote_data.badges.282551658]
+name = 'Seasoned'
+price = 1
+
+# Reach level 20 and unlock the title, 'Expert'.
+[remote_data.badges.282551802]
+name = 'Expert'
+price = 1
+
+# Reach level 24 and unlock the title, 'Pro'.
+[remote_data.badges.282552247]
+name = 'Pro'
+price = 1
+
+# Reach level 28 and unlock the title, 'Legend'.
+[remote_data.badges.282552442]
+name = 'Legend'
+price = 1
+
+# Reach level 32 and unlock the title, 'Myth'
+[remote_data.badges.282552601]
+name = 'Myth'
+price = 1
+
+# Reach level 36 and unlock the title, 'Demigod'.
+[remote_data.badges.282552767]
+name = 'Demigod'
+price = 1
+
+# Reach level 40 and unlock the title, 'Epic'!
+[remote_data.badges.282553021]
+name = 'Epic'
+price = 1
+
+# Win 5 minigames in a row.
+[remote_data.badges.291590700]
+name = 'Unbeatable'
+price = 1
+
+# Win as the controller in any of the controller minigames, leaving no one else standing.
+[remote_data.badges.291593961]
+name = 'Control freak'
+price = 1
+
+# Be the last player standing in the minigame, 'Gladiator grounds'.
+[remote_data.badges.291594894]
+name = 'Champion'
+price = 1
+
+# Be the first player to escape the mansion in the minigame, 'Haunted hallways'.
+[remote_data.badges.291595733]
+name = 'Quick escape'
+price = 1
+
+# Be the first player to mine the hidden emerald in the minigame, 'Manic mining'.
+[remote_data.badges.291597053]
+name = 'Hit the jackpot'
+price = 1
+
+# Be the first player to deliver the cake in the minigame, 'Cake delivery'.
+[remote_data.badges.291597952]
+name = 'Right on time'
+price = 1
+
+# Be the first player to find their way out of the maze in the minigame, 'Hedge way out'.
+[remote_data.badges.291599289]
+name = 'Amazing performance'
+price = 1
+
+# Be the first player to cross the finish line in the minigame, 'Slippery sledding'.
+[remote_data.badges.291600833]
+name = 'Speed sledding'
+price = 1
+
+# Be the first player to reach the middle in the minigame, 'Trial traversing'.
+[remote_data.badges.291601653]
+name = 'Proven'
+price = 1
+
+# Missing: Smurf event badge (it's been deleted / privated or never a badge?)
